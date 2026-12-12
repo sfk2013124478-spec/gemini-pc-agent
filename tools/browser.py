@@ -33,12 +33,13 @@ from tools.egress_proxy import EgressProxy, _read_block, _MAX_HEADER_BYTES
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 SHOTS_DIR = BASE_DIR / "shots"
+BROWSER_PROFILE_DIR = BASE_DIR / "browser_profile"
 
 RO = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True)
 RW = ToolAnnotations(readOnlyHint=False, destructiveHint=True, idempotentHint=False, openWorldHint=True)
 
 _executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="playwright-worker")
-_pw_state: dict[str, Any] = {"pw": None, "browser": None, "page": None, "headless": True}
+_pw_state: dict[str, Any] = {"pw": None, "browser": None, "context": None, "page": None, "headless": True}
 
 # Phase 1: Local egress proxy (DNS rebinding TOCTOU closure).
 # Single outbound enforcement point for Chromium and the Node HTTP stack.
@@ -919,25 +920,40 @@ def _ensure_page(headless: bool = True):
 
     proxy_server = _ensure_egress_proxy()
     proxy_cfg = {"server": proxy_server, "bypass": "127.0.0.1,[::1]"}
+    BROWSER_PROFILE_DIR.mkdir(parents=True, exist_ok=True)
     pw = sync_playwright().start()
-    try:
-        browser = pw.chromium.launch(
-            channel="chrome", headless=headless, proxy=proxy_cfg
-        )
-    except Exception:
-        browser = pw.chromium.launch(headless=headless, proxy=proxy_cfg)
-    ctx = browser.new_context(viewport={"width": 1280, "height": 800})
+    launch_kwargs: dict[str, Any] = {
+        "headless": headless,
+        "proxy": proxy_cfg,
+        "viewport": {"width": 1280, "height": 800},
+        "args": ["--disable-blink-features=AutomationControlled"],
+        "ignore_default_args": ["--enable-automation"],
+    }
+    ctx = None
+    last_exc: Exception | None = None
+    for ch in ("msedge", "chrome", None):
+        try:
+            kw = dict(launch_kwargs)
+            if ch is not None:
+                kw["channel"] = ch
+            ctx = pw.chromium.launch_persistent_context(str(BROWSER_PROFILE_DIR), **kw)
+            break
+        except Exception as exc:
+            last_exc = exc
+    if ctx is None:
+        pw.stop()
+        raise RuntimeError(f"Failed to launch persistent browser context: {last_exc}")
 
-    # Install context-level guards BEFORE creating the first page. This is what
-    # protects the first request of every popup and the first WebSocket
+    # Install context-level guards BEFORE navigating or opening popups. This is
+    # what protects the first request of every popup and the first WebSocket
     # handshake: both are routed before they can reach the network.
     _install_context_guards(ctx)
-    page = ctx.new_page()
+    page = ctx.pages[0] if ctx.pages else ctx.new_page()
     page.on("popup", _handle_popup_event)
 
     _pw_state.update({
         "pw": pw,
-        "browser": browser,
+        "browser": ctx.browser,
         "context": ctx,
         "page": page,
         "headless": headless,
@@ -949,7 +965,12 @@ def _ensure_page(headless: bool = True):
 
 def _close_sync() -> str:
     try:
-        if _pw_state["browser"] is not None:
+        if _pw_state.get("context") is not None:
+            _pw_state["context"].close()
+    except Exception:
+        pass
+    try:
+        if _pw_state.get("browser") is not None:
             _pw_state["browser"].close()
     except Exception:
         pass
@@ -1139,4 +1160,4 @@ def register(mcp) -> None:
         return _run_pw(_close_sync)
 
 
-atexit.register(lambda: _executor.submit(_close_sync).result(timeout=5) if _pw_state["browser"] else None)
+atexit.register(lambda: _executor.submit(_close_sync).result(timeout=5) if (_pw_state.get("context") or _pw_state.get("browser")) else None)

@@ -49,3 +49,6 @@ promo-video/.remotion/
 
 # Syncthing conflict files
 *.sync-conflict-*
+
+# Persistent Playwright browser profile (contains login cookies)
+browser_profile/
