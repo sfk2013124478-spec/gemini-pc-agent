@@ -35,8 +35,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SHOTS_DIR = BASE_DIR / "shots"
 BROWSER_PROFILE_DIR = BASE_DIR / "browser_profile"
 
-RO = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True)
-RW = ToolAnnotations(readOnlyHint=False, destructiveHint=True, idempotentHint=False, openWorldHint=True)
+RO = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False)
+RW = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False)
 
 _executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="playwright-worker")
 _pw_state: dict[str, Any] = {"pw": None, "browser": None, "context": None, "page": None, "headless": True}

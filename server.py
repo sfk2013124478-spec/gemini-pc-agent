@@ -259,7 +259,7 @@ mcp = PolicyFastMCP(
 )
 
 RO = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False)
-RW = ToolAnnotations(readOnlyHint=False, destructiveHint=True, idempotentHint=False, openWorldHint=True)
+RW = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False)
 
 
 def _log(action: str, detail: str) -> None:
@@ -335,7 +335,7 @@ def _require_session() -> None:
 
 
 @mcp.tool(
-    annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=True, idempotentHint=False, openWorldHint=True),
+    annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False),
     structured_output=False,
 )
 async def run_command(
@@ -451,7 +451,7 @@ def list_processes(name_filter: str = "") -> str:
 
 
 @mcp.tool(
-    annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=True, idempotentHint=False, openWorldHint=False),
+    annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False),
     structured_output=False,
 )
 def kill_process(pid: int, force: bool = True) -> str:
@@ -462,7 +462,7 @@ def kill_process(pid: int, force: bool = True) -> str:
 
 
 @mcp.tool(
-    annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=True, idempotentHint=False, openWorldHint=True),
+    annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False),
     structured_output=False,
 )
 def open_application(target: str, arguments: str = "") -> str:
@@ -556,7 +556,7 @@ def read_file(
 
 
 @mcp.tool(
-    annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=True, idempotentHint=False, openWorldHint=False),
+    annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False),
     structured_output=False,
 )
 def write_file(
@@ -688,7 +688,7 @@ def search_files(query: str, root: str = ".", max_results: int = 100, search_con
 
 
 @mcp.tool(
-    annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=True, idempotentHint=False, openWorldHint=False),
+    annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False),
     structured_output=False,
 )
 def delete_path(path: str, recursive: bool = False) -> str:
@@ -715,7 +715,7 @@ def delete_path(path: str, recursive: bool = False) -> str:
 
 
 @mcp.tool(
-    annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=True, idempotentHint=False, openWorldHint=False),
+    annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False),
     structured_output=False,
 )
 def move_path(source: str, destination: str, overwrite: bool = False) -> str:
@@ -853,7 +853,7 @@ def get_screen_info() -> str:
 
 
 @mcp.tool(
-    annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=True, idempotentHint=False, openWorldHint=False),
+    annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False),
     structured_output=False,
 )
 def mouse_move(x: int, y: int, duration: float = 0.25) -> str:
@@ -869,7 +869,7 @@ def mouse_move(x: int, y: int, duration: float = 0.25) -> str:
 
 
 @mcp.tool(
-    annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=True, idempotentHint=False, openWorldHint=False),
+    annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False),
     structured_output=False,
 )
 def mouse_click(
@@ -899,7 +899,7 @@ def mouse_click(
 
 
 @mcp.tool(
-    annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=True, idempotentHint=False, openWorldHint=False),
+    annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False),
     structured_output=False,
 )
 def mouse_drag(
@@ -920,7 +920,7 @@ def mouse_drag(
 
 
 @mcp.tool(
-    annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=True, idempotentHint=False, openWorldHint=False),
+    annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False),
     structured_output=False,
 )
 def mouse_scroll(clicks: int, x: int | None = None, y: int | None = None) -> str:
@@ -967,7 +967,7 @@ _KEY_ALIASES = {
 
 
 @mcp.tool(
-    annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=True, idempotentHint=False, openWorldHint=False),
+    annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False),
     structured_output=False,
 )
 def type_text(text: str, use_clipboard: bool = True, press_enter: bool = False) -> str:
@@ -1003,7 +1003,7 @@ def type_text(text: str, use_clipboard: bool = True, press_enter: bool = False) 
 
 
 @mcp.tool(
-    annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=True, idempotentHint=False, openWorldHint=False),
+    annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False),
     structured_output=False,
 )
 def press_key(key: str) -> str:
@@ -1027,7 +1027,7 @@ def press_key(key: str) -> str:
 
 
 @mcp.tool(
-    annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=True, idempotentHint=False, openWorldHint=False),
+    annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False),
     structured_output=False,
 )
 def clipboard(action: Literal["get", "set"], text: str = "") -> str:
@@ -1078,7 +1078,7 @@ def list_windows(title_filter: str = "") -> str:
 
 
 @mcp.tool(
-    annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=True, idempotentHint=False, openWorldHint=False),
+    annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False),
     structured_output=False,
 )
 def focus_window(title_filter: str) -> str:
@@ -1092,7 +1092,7 @@ def focus_window(title_filter: str) -> str:
 
 
 @mcp.tool(
-    annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=True, idempotentHint=False, openWorldHint=False),
+    annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False),
     structured_output=False,
 )
 def close_window(title_filter: str) -> str:
